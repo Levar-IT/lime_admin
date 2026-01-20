@@ -1,0 +1,73 @@
+name: Deploy to Server
+
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+    branches:
+      - develop
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.AUTO_DEPLOY_KEY }}
+
+      - name: Deploy to Server
+        run: |
+          ssh -o StrictHostKeyChecking=no root@193.168.48.110 << 'ENDSSH'
+            set -e
+            cd /root/lime_ai_admin
+
+            # Check free disk space before deployment
+            echo "💾 Checking disk space..."
+            df -h
+            echo "✅ Disk space check completed.===================================================="
+            
+            # Pull latest code
+            echo "📥 Pulling latest code..."
+            GIT_SSH_COMMAND='ssh -i ~/.ssh/id_ed25519_back -o IdentitiesOnly=yes' git pull origin develop
+            
+            # Check and create .env if needed
+            echo "🔧 Checking .env file..."
+            if [ ! -f .env ]; then
+              cp .env.example .env
+              echo "✅ .env created from .env.example"
+            fi
+            
+            # Update PostgreSQL configuration
+            echo "🗄️  Configuring PostgreSQL..."
+            sed -i '/^PG_CONNECTION=/d' .env && echo 'PG_CONNECTION=postgresql+asyncpg://limeuser:Rupiethu1enee2aidoophe6ri@my_db:5432/lime_db' >> .env
+            
+            # Start admin service
+            echo "🔄 Restarting services..."
+            sh ./entrypoint.sh
+            
+            # Check free disk space after deployment
+            echo "💾 Checking disk space..."
+            df -h
+            echo "✅ Disk space check completed.===================================================="
+
+            echo "✅ Deploy completed successfully!"
+          ENDSSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.AUTO_DEPLOY_KEY }}
+
+      - name: Notify success
+        if: success()
+        run: |
+          echo "Deploy successful!" 
+
+      - name: Notify failure
+        if: failure()
+        run: |
+          echo "Deploy failed!" 
+

@@ -1,0 +1,14 @@
+# переменные для настройки подключения к DataBase
+pg_connection: PG_CONNECTION
+pg_schema_name: sprt_cfg
+#dialect:
+#user:
+#password:
+#host:
+#port:
+
+# переменные для настройки подключения к Redis
+#redis_host:
+#redis_port:
+#redis_db:
+

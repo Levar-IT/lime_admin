@@ -1,0 +1,23 @@
+networks:
+  lime_ai_back_default:
+    external: true
+    name: lime_ai_back_default
+
+services:
+  lime_admin:
+    image: lime_fastadmin
+    container_name: lime_ai_admin
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    env_file: .env
+    restart: always
+    ports:
+      - 7000:7000
+    volumes:
+      - type: bind
+        source: /root/lime_ai_admin_logs
+        target: /lime_ai_admin/logs
+    command: ["make", "all"]
+    networks: 
+      - lime_ai_back_default
