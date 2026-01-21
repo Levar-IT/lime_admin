@@ -14,6 +14,7 @@ fastapi = {"version" = "^0.112.4", extras = ["standard"]}
 fastadmin = {"version" = "^0.2.21", extras = ["fastapi", "sqlalchemy"]}
 urllib3 = "^2.0"
 asyncpg = "^0.28"
+passlib = "^1.7.4"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

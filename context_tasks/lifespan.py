@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 logger.info(f"Health check success: {check_result}: {check_result.text}")
                 #TODO: Remove admin creation for production!
                 try:
-                #    await DB.init_db()
+                    # await DB.init_db()
                     await UserModel.create_user(email="aaa@aaa.com", full_name="admin", password="admin", is_superuser=True)
                 except Exception as e:
                     logger.error(e)

@@ -14,7 +14,7 @@ class User(BaseDB):
     full_name: Mapped[str] = mapped_column(String(length=255), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_superuser: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    openai_assistant_id: Mapped[str | None] = mapped_column(Text, nullable=True)
+    openai_assistant_id: Mapped[str] = mapped_column(String, nullable=True)
 
     def __str__(self):
         return self.full_name

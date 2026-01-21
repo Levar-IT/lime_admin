@@ -2,6 +2,7 @@ from pydantic import BaseModel
 from typing import Optional
 from uuid import UUID
 from db.models import User
+from core import get_password_hash
 from loader import DB
 from log import logger
 
@@ -29,16 +30,15 @@ class UserModel(BaseModel):
             openai_assistant_id: Optional[str] = None
     ):
         try:
-            #TODO: crypt pass
+            hash_pass = get_password_hash(password)
             user = await User.create_user(
                 session_factory=DB.session_factory,
                 email=email,
                 full_name=full_name,
-                password=password,
+                password=hash_pass,
                 is_superuser=is_superuser,
                 is_active=is_active,
                 openai_assistant_id=openai_assistant_id,
-
             )
             logger.info(f"CREATED USER: {user}")
             return user
